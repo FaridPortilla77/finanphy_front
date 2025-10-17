@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "context/AuthContext";
 import { Building2 } from "lucide-react";
+import ErrorMessage from "components/ui/ErrorMessage";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -10,6 +11,7 @@ export default function Login() {
   const [showPass, setShowPass] = useState(false);
   const [animate, setAnimate] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -21,11 +23,14 @@ export default function Login() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setError("");
     try {
-      await login(email, password);
-      navigate("/app/dashboard");
+      throw new Error("Credenciales inválidas"); // ← fuerza un error
+      // await login(email, password);
+      // navigate("/app/dashboard");
     } catch (err: any) {
-      alert(err?.message || "Credenciales inválidas");
+      console.log("Error de login:", err);
+      setError(err?.message || "Credenciales inválidas");
     } finally {
       setLoading(false);
     }
@@ -56,15 +61,13 @@ export default function Login() {
               onChange={(e) => setEmail(e.target.value)}
               required
               className="mt-1 w-full px-4 py-2 border border-[#fef3c6] rounded-lg bg-[#fffbeb]
-                         focus:border-[#fe9a00] focus:ring-2 focus:ring-[#fee685] transition"
+                      focus:border-[#fe9a00] focus:ring-2 focus:ring-[#fee685] transition"
               placeholder="tú@ejemplo.com"
             />
           </div>
 
-          {/* Contraseña: input con altura forzada y toggle centrado verticalmente */}
           <div>
             <label className="block text-sm font-medium text-[#bb4d00] mb-1">Contraseña</label>
-
             <div className="relative">
               <input
                 type={showPass ? "text" : "password"}
@@ -73,9 +76,8 @@ export default function Login() {
                 required
                 placeholder="••••••••"
                 className="mt-0 w-full h-10 px-4 py-2 border border-[#fef3c6] rounded-lg bg-[#fffbeb]
-                           focus:border-[#fe9a00] focus:ring-2 focus:ring-[#fee685] transition pr-14 leading-normal"
+                       focus:border-[#fe9a00] focus:ring-2 focus:ring-[#fee685] transition pr-14 leading-normal"
               />
-
               <button
                 type="button"
                 onClick={() => setShowPass((v) => !v)}
@@ -96,6 +98,8 @@ export default function Login() {
               </button>
             </div>
           </div>
+
+          <ErrorMessage message={error} />
 
           <button
             type="submit"

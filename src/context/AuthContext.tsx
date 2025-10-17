@@ -125,9 +125,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       const res = await api.get("/companies/my");
       setCompany(res.data);
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error en login:", err);
-      throw err;
+
+      const message =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Correo o contraseña incorrectos";
+
+      throw new Error(message);
     } finally {
       setIsLoading(false);
     }

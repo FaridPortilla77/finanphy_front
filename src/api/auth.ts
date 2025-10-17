@@ -19,12 +19,17 @@ export interface User {
  * Inicia sesión: envía email y password,
  * y devuelve el access_token.
  */
-export async function loginUser(credentials: {
-  email: string;
-  password: string;
-}): Promise<LoginResponse> {
-  const response = await api.post<LoginResponse>("/auth/login", credentials);
-  return response.data;
+export async function loginUser(credentials: { email: string; password: string }): Promise<LoginResponse> {
+  try {
+    const response = await api.post<LoginResponse>("/auth/login", credentials);
+    return response.data;
+  } catch (error: any) {
+    const message =
+      error?.response?.data?.message ||
+      error?.message ||
+      "Error al iniciar sesión. Verifica tus credenciales.";
+    throw new Error(message);
+  }
 }
 
 /**
